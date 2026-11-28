@@ -17,6 +17,7 @@
   --soil-2: #c9b497;
   --a: #2a6fdb;
   --b: #d9640f;
+  --c: #00a383;
   --base: #45484d;
   --good: #2f7d32;
   --warn: #9a6400;
@@ -38,7 +39,7 @@
   :root:not([data-theme="light"]) {
     --bg: #111214; --surface: #17191c; --ink: #ecebe6; --muted: #a3a6ab; --line: #2d3034;
     --concrete: #5d5f63; --soil: #6e5a44; --soil-2: #4a3d2f;
-    --a: #4b8ef0; --b: #e57a2b; --base: #c4c6ca;
+    --a: #4b8ef0; --b: #e57a2b; --c: #14b392; --base: #c4c6ca;
     --good: #6cc070; --warn: #e0a83a; --bad: #ff7a66;
     --ramp-0: #1e1b26; --ramp-1: #6e4aa8; --ramp-2: #e2c9ff;
     --div-neg: #2bb3a3; --div-mid: #2a2c30; --div-pos: #ff7a52;
@@ -49,7 +50,7 @@
 :root[data-theme="dark"] {
   --bg: #111214; --surface: #17191c; --ink: #ecebe6; --muted: #a3a6ab; --line: #2d3034;
   --concrete: #5d5f63; --soil: #6e5a44; --soil-2: #4a3d2f;
-  --a: #4b8ef0; --b: #e57a2b; --base: #c4c6ca;
+  --a: #4b8ef0; --b: #e57a2b; --c: #14b392; --base: #c4c6ca;
   --good: #6cc070; --warn: #e0a83a; --bad: #ff7a66;
   --ramp-0: #1e1b26; --ramp-1: #6e4aa8; --ramp-2: #e2c9ff;
   --div-neg: #2bb3a3; --div-mid: #2a2c30; --div-pos: #ff7a52;
@@ -106,8 +107,8 @@ select { border: 1px solid var(--line); background: var(--bg); border-radius: 4p
 .spacer { flex: 1; }
 
 /* scenarios */
-.scen-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-@media (max-width: 860px) { .scen-grid { grid-template-columns: minmax(0, 1fr); } }
+.scen-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1000px) { .scen-grid { grid-template-columns: minmax(0, 1fr); } }
 .scen { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 12px; min-width: 0; }
 .scen-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .scen-head h2 { display: flex; align-items: center; gap: 8px; }
@@ -256,6 +257,25 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
       </div>
       <p class="sumpline" id="smB"></p>
     </article>
+    <article class="scen" id="scenC">
+      <div class="scen-head">
+        <h2><span class="swatch" style="background:var(--c)"></span>Option C</h2>
+        <select id="placeC" aria-label="Option C"></select>
+      </div>
+      <div class="readout">
+        <div><div class="label">Indoor radon</div><div class="big"><span id="inC">—</span><small>pCi/L</small></div></div>
+        <span class="status" id="stC" data-s="bad"></span>
+      </div>
+      <div class="mapbox"><canvas class="map" id="mapC" aria-label="Plan view of slab for option C"></canvas></div>
+      <div class="hover-line" id="hovC">Click inside the slab to move pipe C.</div>
+      <div class="stats">
+        <div class="stat"><div class="label">Fan flow</div><div class="v" id="cfmC">—</div></div>
+        <div class="stat"><div class="label">Soil gas moved</div><div class="v" id="suC">—</div></div>
+        <div class="stat"><div class="label">Slab depressurized</div><div class="v" id="covC">—</div></div>
+        <div class="stat"><div class="label">Radon exhausted</div><div class="v" id="exC">—</div></div>
+      </div>
+      <p class="sumpline" id="smC"></p>
+    </article>
   </section>
 
   <section class="panel">
@@ -265,6 +285,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
         <span class="key"><i style="border-color:var(--base)"></i>Before the change (shared)</span>
         <span class="key"><i style="border-color:var(--a)"></i><span id="legA">Pipe A</span></span>
         <span class="key"><i style="border-color:var(--b)"></i><span id="legB">Pipe B</span></span>
+        <span class="key"><i style="border-color:var(--c)"></i><span id="legC">Pipe C</span></span>
         <span class="key"><i style="border-top-style:dashed;border-color:var(--bad)"></i>EPA action level 4 pCi/L</span>
       </div>
     </div>
@@ -299,6 +320,9 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
           <input type="range" id="stack" min="1" max="10" step="0.5" value="4"></div>
         <div class="field"><div class="field-top"><label for="ach">Air changes per hour, house closed (leaky basement)</label><output id="achOut">1.00</output></div>
           <input type="range" id="ach" min="0.15" max="2" step="0.05" value="1"></div>
+        <div class="field"><div class="field-top"><label for="crack">Leakage through slab cracks (interior, not the wall joint)</label><output id="crackOut">1× typical</output></div>
+          <input type="range" id="crack" min="-1" max="2.5" step="0.05" value="0" aria-describedby="crackNote">
+          <div class="muted" id="crackNote" style="font-size:0.78rem">Logarithmic. 1× is hairline shrinkage cracks; 100× is wide or numerous open cracks. The baseline is recalibrated to the target reading.</div></div>
         <div class="field"><div class="field-top"><label for="pit">Suction pit radius</label><output id="pitOut">1.0 ft</output></div>
           <input type="range" id="pit" min="0.5" max="2" step="0.5" value="1"></div>
         <div class="field"><div class="field-top"><label for="fan">Inline fan</label></div>
@@ -423,12 +447,14 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
   var S = {};
   var sc = {
     A: { key: 'existing', pos: { x: 30, y: 12 }, pos2: { x: 15, y: 12 }, color: 'a' },
-    B: { key: 'twoPipes', pos: { x: 30, y: 12 }, pos2: { x: 15, y: 12 }, color: 'b' }
+    B: { key: 'twoPipes', pos: { x: 30, y: 12 }, pos2: { x: 15, y: 12 }, color: 'b' },
+    C: { key: 'middle', pos: { x: 30, y: 12 }, pos2: { x: 15, y: 12 }, color: 'c' }
   };
+  var KEYS = ['A', 'B', 'C'];
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (id) { return document.getElementById(id); };
 
-  ['A', 'B'].forEach(function (k) {
+  KEYS.forEach(function (k) {
     var sel = $('place' + k);
     Object.keys(OPTIONS).forEach(function (ok) {
       var o = document.createElement('option'); o.value = ok; o.textContent = OPTIONS[ok].label; sel.appendChild(o);
@@ -474,7 +500,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
   var tok = {};
   function readTokens() {
     var cs = getComputedStyle(document.documentElement);
-    ['bg', 'surface', 'ink', 'muted', 'line', 'a', 'b', 'base', 'bad', 'good', 'warn', 'ramp-0', 'ramp-1', 'ramp-2',
+    ['bg', 'surface', 'ink', 'muted', 'line', 'a', 'b', 'c', 'base', 'bad', 'good', 'warn', 'ramp-0', 'ramp-1', 'ramp-2',
      'div-neg', 'div-mid', 'div-pos', 'outside', 'band', 'concrete', 'soil', 'water'].forEach(function (n) {
       tok[n] = cs.getPropertyValue('--' + n).trim();
     });
@@ -510,9 +536,11 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
   function restart() {
     var b = M.cloneScenario(S.baseSteady);
     b.Cin = params.cOut;                 // house just closed up: indoor starts at outdoor level
-    S.base = b; S.t = H0; S.A = null; S.B = null; S.snap = null;
-    S.hist = [{ t: H0, base: b.Cin, A: null, B: null }];
-    S.testSum = 0; S.testN = 0; S.postA = 0; S.postB = 0; S.postN = 0;
+    S.base = b; S.t = H0; S.snap = null;
+    var h0 = { t: H0, base: b.Cin };
+    KEYS.forEach(function (k) { S[k] = null; h0[k] = null; });
+    S.hist = [h0];
+    S.testSum = 0; S.testN = 0; S.post = { A: 0, B: 0, C: 0 }; S.postN = 0;
     S.playing = true; $('btnPlay').textContent = 'Pause';
     if (reduced) advanceTo(END_T);
     drawAll();
@@ -528,14 +556,18 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
       if (S.t >= FAN_T - 1e-9) {
         S.t = FAN_T;
         S.snap = M.cloneScenario(S.base);
-        S.A = makeScen('A'); S.B = makeScen('B');
+        KEYS.forEach(function (k) { S[k] = makeScen(k); });
       }
-      S.hist.push({ t: S.t, base: S.base.Cin, A: S.t >= FAN_T ? S.base.Cin : null, B: S.t >= FAN_T ? S.base.Cin : null });
+      var hb = { t: S.t, base: S.base.Cin };
+      KEYS.forEach(function (k) { hb[k] = S.t >= FAN_T ? S.base.Cin : null; });
+      S.hist.push(hb);
     } else {
-      S.A.step(DT); S.B.step(DT);
+      KEYS.forEach(function (k) { S[k].step(DT); });
       S.t = t1;
-      if (S.t > POST0 + 1e-9) { S.postA += S.A.Cin; S.postB += S.B.Cin; S.postN++; }
-      S.hist.push({ t: S.t, base: null, A: S.A.Cin, B: S.B.Cin });
+      if (S.t > POST0 + 1e-9) { KEYS.forEach(function (k) { S.post[k] += S[k].Cin; }); S.postN++; }
+      var hp = { t: S.t, base: null };
+      KEYS.forEach(function (k) { hp[k] = S[k].Cin; });
+      S.hist.push(hp);
     }
   }
   function advanceTo(t) {
@@ -554,7 +586,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
         if (t > POST0 + 1e-9) sum += s.Cin;
       }
       S[k] = s;
-      if (k === 'A') S.postA = sum; else S.postB = sum;
+      S.post[k] = sum;
     }
     drawAll();
   }
@@ -689,7 +721,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
     var m = { l: 44, r: 92, t: 22, b: 30 };
     var W = c.w - m.l - m.r, Hh = c.h - m.t - m.b;
     var peak = params.target;
-    S.hist.forEach(function (h) { peak = Math.max(peak, h.base || 0, h.A || 0, h.B || 0); });
+    S.hist.forEach(function (h) { peak = Math.max(peak, h.base || 0, h.A || 0, h.B || 0, h.C || 0); });
     var yMax = Math.max(24, Math.ceil(peak * 1.1 / 4) * 4);
     var X = function (t) { return m.l + (t - H0) / (END_T - H0) * W; };
     var Y = function (v) { return m.t + Hh - v / yMax * Hh; };
@@ -728,7 +760,8 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
       ctx.stroke();
       return last;
     }
-    var lb = line('base', tok.base), la = line('A', tok.a), lB = line('B', tok.b);
+    var lb = line('base', tok.base), last = {};
+    KEYS.forEach(function (k) { last[k] = line(k, tok[sc[k].color]); });
     function endLabel(h, key, color, text, dy) {
       if (!h) return;
       var x = X(h.t), y = Y(h[key]);
@@ -739,10 +772,13 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
     }
     if (!S.A) endLabel(lb, 'base', tok.base, lb.base.toFixed(1));
     else {
-      var ya = Y(la.A), yb = Y(lB.B), sep = 14, dA = 0, dB = 0;
-      if (Math.abs(ya - yb) < sep) { var mid = (ya + yb) / 2; dA = (ya <= yb ? mid - sep / 2 : mid + sep / 2) - ya; dB = (yb < ya ? mid - sep / 2 : mid + sep / 2) - yb; }
-      endLabel(la, 'A', tok.a, 'A ' + la.A.toFixed(1), dA);
-      endLabel(lB, 'B', tok.b, 'B ' + lB.B.toFixed(1), dB);
+      // end labels: sort by height, then push apart so they never overlap
+      var labs = KEYS.map(function (k) { return { k: k, y0: Y(last[k][k]) }; }).sort(function (a, b) { return a.y0 - b.y0; });
+      var sep = 14;
+      labs.forEach(function (l, i) { l.y = i ? Math.max(l.y0, labs[i - 1].y + sep) : l.y0; });
+      var over = labs[labs.length - 1].y - (m.t + Hh);
+      if (over > 0) labs.forEach(function (l) { l.y -= over; });
+      labs.forEach(function (l) { endLabel(last[l.k], l.k, tok[sc[l.k].color], l.k + ' ' + last[l.k][l.k].toFixed(1), l.y - l.y0); });
     }
     ctx.fillStyle = tok.bad; ctx.textAlign = 'right'; ctx.fillText('4.0 action level', m.l + W - 4, Y(4) - 5);
   }
@@ -756,7 +792,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
     var idx = Math.round((t - H0) / DT_H), h = S.hist[Math.max(0, Math.min(S.hist.length - 1, idx))];
     var tip = $('tip'), html = '<div>' + fmtTime(h.t) + '</div>';
     if (h.t < FAN_T) html += row(tok.base, 'Indoor', h.base);
-    else html += row(tok.a, 'Option A', h.A) + row(tok.b, 'Option B', h.B);
+    else KEYS.forEach(function (k) { html += row(tok[sc[k].color], 'Option ' + k, h[k]); });
     tip.innerHTML = html; tip.hidden = false;
     var tw = tip.offsetWidth, left = g.X(h.t) + 12;
     if (left + tw > r.width - 4) left = g.X(h.t) - tw - 12;
@@ -768,7 +804,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
     var ctx = $('chart').getContext('2d'), g = chartGeom;
     ctx.strokeStyle = tok.muted; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(g.X(h.t) + 0.5, g.m.t); ctx.lineTo(g.X(h.t) + 0.5, g.m.t + g.H); ctx.stroke();
-    [['base', tok.base], ['A', tok.a], ['B', tok.b]].forEach(function (p) {
+    [['base', tok.base]].concat(KEYS.map(function (k) { return [k, tok[sc[k].color]]; })).forEach(function (p) {
       if (h[p[0]] == null || (p[0] === 'base' && h.t >= FAN_T)) return;
       ctx.beginPath(); ctx.arc(g.X(h.t), g.Y(h[p[0]]), 5, 0, Math.PI * 2); ctx.fillStyle = tok.surface; ctx.fill();
       ctx.beginPath(); ctx.arc(g.X(h.t), g.Y(h[p[0]]), 3.5, 0, Math.PI * 2); ctx.fillStyle = p[1]; ctx.fill();
@@ -780,7 +816,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
   function escapeHtml(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- map hover + click ---------- */
-  ['A', 'B'].forEach(function (k) {
+  KEYS.forEach(function (k) {
     var cv = $('map' + k);
     var hint = function () {
       return sc[k].key === 'existing' ? 'Current setup: the slab pipe stays in its corner.' : (OPTIONS[sc[k].key].sys.indexOf('manifold') >= 0 ? 'Click inside the slab to move the nearer of option ' + k + '’s two slab pipes there.' : 'Click inside the slab to move option ' + k + '’s slab pipe there.');
@@ -851,7 +887,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
   }
 
   function drawReadouts() {
-    ['A', 'B'].forEach(function (k) {
+    KEYS.forEach(function (k) {
       var s = scenFor(k), m = s.metrics(), st = status(s.Cin);
       $('in' + k).textContent = s.Cin.toFixed(1);
       var el = $('st' + k); el.dataset.s = st[0]; el.innerHTML = ICON[st[0]] + st[1];
@@ -868,16 +904,16 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
     $('prog').style.width = ((S.t - H0) / (END_T - H0) * 100) + '%';
 
     var base = S.testN ? S.testSum / S.testN : null;
-    $('tbody').innerHTML = ['A', 'B'].map(function (k) {
+    $('tbody').innerHTML = KEYS.map(function (k) {
       var s = S[k], m = s ? s.metrics() : null;
-      var post = S.postN && S.t > POST0 ? (k === 'A' ? S.postA : S.postB) / S.postN : null;
+      var post = S.postN && S.t > POST0 ? S.post[k] / S.postN : null;
       var red = base && post != null ? (1 - post / base) * 100 : null;
       var lbl = OPTIONS[sc[k].key].label + (sc[k].key === 'custom' ? ' (' + sc[k].pos.x.toFixed(0) + ', ' + sc[k].pos.y.toFixed(0) + ' ft)' : '') +
         (OPTIONS[sc[k].key].sys.indexOf('manifold') >= 0 ? ' at (' + sc[k].pos.x.toFixed(0) + ', ' + sc[k].pos.y.toFixed(0) + ') and (' + sc[k].pos2.x.toFixed(0) + ', ' + sc[k].pos2.y.toFixed(0) + ') ft' : '');
       return '<tr><td><span class="swatch" style="background:var(--' + sc[k].color + ');margin-right:8px"></span>' + k + ': ' + escapeHtml(lbl) + '</td>' +
         '<td class="mono">' + (base != null ? base.toFixed(1) + ' pCi/L' + (S.t < FAN_T ? ' (running)' : '') : '—') + '</td>' +
-        '<td class="mono">' + (post != null ? post.toFixed(1) + ' pCi/L' + (S.t < END_T ? ' (running)' : '') : '—') + '</td>' +
-        '<td class="mono">' + (red != null ? red.toFixed(0) + '%' : '—') + '</td>' +
+        '<td class="mono">' + (post != null ? post.toFixed(1) + ' pCi/L' + (S.t < END_T - 1e-9 ? ' (running)' : '') : '—') + '</td>' +
+        '<td class="mono">' + (red != null ? Math.round(red) + '%' : '—') + '</td>' +
         '<td class="mono">' + (m ? m.flowCfm.toFixed(1) + ' cfm' : '—') + '</td>' +
         '<td class="mono">' + (m ? soilCfm(m).toFixed(1) + ' cfm' : '—') + '</td>' +
         '<td class="mono">' + (m ? Math.round(m.coverage * 100) + '%' : '—') + '</td></tr>';
@@ -888,7 +924,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
       S.noFans.toFixed(0) + ' pCi/L</b>.';
   }
 
-  function drawAll() { readTokens(); drawMap('A'); drawMap('B'); drawScale(); drawChart(); drawReadouts(); }
+  function drawAll() { readTokens(); KEYS.forEach(drawMap); drawScale(); drawChart(); drawReadouts(); }
 
   /* ---------- controls ---------- */
   $('btnPlay').addEventListener('click', function () {
@@ -910,6 +946,15 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
   bindRange('target', function (v) { return v + ' pCi/L'; }, function (v) { params.target = v; $('specTarget').textContent = v + ' pCi/L'; });
   bindRange('stack', function (v) { return v.toFixed(1) + ' Pa'; }, function (v) { params.dPstack = v; });
   bindRange('ach', function (v) { return v.toFixed(2); }, function (v) { params.ach = v; });
+  function crackShare(mult) {   // share of unsealed slab leakage that goes through interior cracks
+    var g = 1e-8 * mult * params.slabLenFt * params.slabWidFt * M.FT * M.FT;
+    var j = params.perimC * 2 * (params.slabLenFt + params.slabWidFt) * M.FT;
+    return g / (g + j);
+  }
+  bindRange('crack', function (v) {
+    var mult = Math.pow(10, v), share = crackShare(mult) * 100;
+    return (mult < 10 ? mult.toFixed(mult < 1 ? 2 : 1) : Math.round(mult)) + '× · ' + (share < 1 ? share.toFixed(1) : Math.round(share)) + '% of slab leakage';
+  }, function (v) { params.crackMult = Math.pow(10, v); });
   bindRange('pit', function (v) { return v.toFixed(1) + ' ft'; }, function (v) { params.pitRadiusFt = v; });
   bindRange('cap', function (v) { return v.toFixed(1) + ' in²'; }, function (v) { params.capLeakIn2 = v; });
   $('fan').addEventListener('change', function () { params.fan = this.value; rebuild(); });
@@ -934,7 +979,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
     var dtReal = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
     if (S.playing && S.t < END_T) {
       advanceTo(S.t + dtReal * +$('speed').value);
-      drawMap('A'); drawMap('B'); drawChart(); drawReadouts();
+      KEYS.forEach(drawMap); drawChart(); drawReadouts();
       if (hoverT != null) { $('tip').hidden = true; hoverT = null; }
     }
     requestAnimationFrame(frame);

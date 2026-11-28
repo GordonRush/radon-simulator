@@ -23,6 +23,8 @@ There is no build, bundler or test framework. To check model changes, write a sm
 - The sump is 18 in deep, with concrete sides and a soil bottom that is usually under water.
 - The user's best fix so far is opening a window and a door on opposite walls.
 - Option B defaults to two movable slab pipes on one fan through a manifold (`twoPipes`), starting at (30, 12) and (15, 12) ft.
+- Option C defaults to a single movable slab pipe in the middle of the slab (`middle`, at (30, 12) ft).
+- The options are listed in `KEYS`; each has its own entry in `sc` and its own color token (`--a`, `--b`, `--c`).
 
 ## Model conventions
 

@@ -29,13 +29,15 @@ Each cell also leaks to a reference pressure with conductance G_i:
 
 | Cell | Reference pressure | Leak conductance G_i |
 |---|---|---|
-| Under the slab | house, −ΔP_stack (4 Pa) | interior cracks (1×10⁻⁸ m/(s·Pa) × cell area) plus the slab–wall joint (3×10⁻⁶ m²/(s·Pa) × joint length) |
+| Under the slab | house, −ΔP_stack (4 Pa) | interior cracks (m_crack × 1×10⁻⁸ m/(s·Pa) × cell area) plus the slab–wall joint (3×10⁻⁶ m²/(s·Pa) × joint length) |
 | Open ground | outdoors, 0 | k / (μ·H/2) × cell area |
 | Sump cell | sump air space | G_b = 4·r·k/μ (flow into a disk of radius r = 9 in on the soil surface), × 0.02 when water covers the bottom |
 
 The sump air space is at the fan's suction when the sump fan runs. With no fan and a leaky cap, it is at house pressure.
 
-Sealing the slab lowers the crack conductance to 0.4×10⁻⁸ m/(s·Pa) and the joint conductance to 1.5×10⁻⁷ m²/(s·Pa).
+m_crack is the crack-leakage multiplier set by the "Leakage through slab cracks" slider (`crackMult`, default 1, slider range 0.1–316 on a log scale). At 1×, interior cracks carry about 1% of the slab's leakage and the wall joint carries the rest; at 100× they carry about half.
+
+Sealing the slab multiplies the crack conductance by 0.4 and lowers the joint conductance to 1.5×10⁻⁷ m²/(s·Pa).
 
 Flow is conserved in every free cell:
 

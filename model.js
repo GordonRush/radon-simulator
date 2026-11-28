@@ -56,6 +56,7 @@
       target: 20,           // pCi/L baseline indoor reading
       sealed: false,        // slab-wall joint and cracks sealed?
       perimC: 3.0e-6,       // m2/(s Pa) per m: unsealed slab-wall joint conductance
+      crackMult: 1.0,       // interior slab-crack leakage, multiple of typical (1e-8 m/(s Pa))
       fan: 'std',
       pitRadiusFt: 1.0,
       pipeLossK: 16600,     // Pa/(m3/s)^2, ~25 ft of 4" pipe/hose + elbows
@@ -169,7 +170,7 @@
         this.Cy[id] = T * f2; this.Dy[id] = Dl * f2;
       }
     }
-    var gInt = p.sealed ? 0.4e-8 : 1.0e-8;        // m/(s Pa) interior cracks
+    var gInt = 1.0e-8 * p.crackMult * (p.sealed ? 0.4 : 1);   // m/(s Pa) interior cracks
     var cPerim = p.sealed ? 1.5e-7 : p.perimC;     // m2/(s Pa) per m of slab-wall joint
     var gOpen = sp.k / (MU * (H / 2));
     var d = p.slabThickIn * 0.0254, L = Math.sqrt(p.Dconcrete / LAMBDA);

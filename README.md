@@ -1,5 +1,7 @@
 # Radon Slab Mitigation Simulator
 
+**[Open the live simulator](https://claude.ai/artifact/7Eq5pzA6est7j2syMrWVyb)**
+
 A browser simulation of radon moving from clay–sand soil through a 4 in concrete slab (24 ft × 60 ft) into a basement, and of what sub-slab suction fans do about it.
 
 The model first reproduces a measured baseline reading (20 pCi/L by default). It then lets you compare mitigation options side by side: where to put a slab suction pipe, whether to use two manifolded pipes, and whether to ventilate the basement.
@@ -34,7 +36,7 @@ The simulation follows EPA closed-house test protocol:
 
 ## Comparing options
 
-The page shows two options, A and B, each with a plan-view map and an indoor radon chart. Choices include:
+The page compares three options side by side, A, B and C, each with its own plan-view map and a line on the indoor radon chart. By default A is the current setup, B is two pipes on one manifolded fan, and C is a single slab pipe in the middle of the slab. Each option can be set to any of these choices:
 
 - **Current setup.** The corner slab pipe and the sump fan run, with the window and door closed. This is calibrated to the measured reading.
 - **Two pipes on one fan.** Two movable slab pipes joined by a manifold to one fan, alongside the sump fan.
@@ -47,7 +49,7 @@ Click a map to move a pipe. With two pipes, the click moves whichever pipe is cl
 The settings panel controls these inputs:
 
 - Soil sand fraction and target baseline reading
-- Stack pressure, ACH, and slab sealing
+- Stack pressure, ACH, slab crack leakage (log scale, 0.1× to about 300× typical), and slab sealing
 - Fan model and suction-pit radius
 - Sump corner, the existing pipe's corner, and which fans ran during the baseline reading
 - Sump cap leakage and whether water is standing in the sump
