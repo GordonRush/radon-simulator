@@ -310,17 +310,17 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
         <label class="check" for="sealed"><input type="checkbox" id="sealed"> Seal the slab-to-wall joint and cracks</label>
         <div class="field"><div class="field-top"><label for="sumpCorner">Sump location</label></div>
           <select id="sumpCorner">
-            <option value="ul" selected>Upper-left corner (as drawn)</option>
-            <option value="ur">Upper-right corner</option>
-            <option value="ll">Lower-left corner</option>
+            <option value="ur" selected>Upper-right corner</option>
             <option value="lr">Lower-right corner</option>
+            <option value="ul">Upper-left corner</option>
+            <option value="ll">Lower-left corner</option>
           </select></div>
         <div class="field"><div class="field-top"><label for="pipeCorner">Existing corner slab pipe</label></div>
           <select id="pipeCorner">
-            <option value="ll" selected>Lower-left: same 24 ft wall as the sump, opposite corner</option>
-            <option value="ul">Upper-left: beside the sump</option>
-            <option value="ur">Upper-right corner</option>
-            <option value="lr">Lower-right corner</option>
+            <option value="lr" selected>Lower-right: same 24 ft wall as the sump, opposite corner</option>
+            <option value="ur">Upper-right: beside the sump</option>
+            <option value="ul">Upper-left corner</option>
+            <option value="ll">Lower-left corner</option>
           </select></div>
         <div class="field"><div class="field-top"><label for="baseFans">Fans running during the baseline reading</label></div>
           <select id="baseFans">
@@ -401,11 +401,11 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
      'sump' = existing fan on the sump cap, 'new' = a new slab pipe (the sump fan moved onto it). */
   /* The sump fan never moves; each option relocates only the slab pipe and its fan. */
   var OPTIONS = {
-    twoPipes:  { label: 'Two movable slab pipes manifolded to one fan', sys: ['manifold', 'sump'], pos: { x: 30, y: 12 }, pos2: { x: 45, y: 12 }, movable: true },
+    twoPipes:  { label: 'Two movable slab pipes manifolded to one fan', sys: ['manifold', 'sump'], pos: { x: 30, y: 12 }, pos2: { x: 15, y: 12 }, movable: true },
     middle:    { label: 'Slab pipe moved to the middle of the slab', sys: ['new', 'sump'], pos: { x: 30, y: 12 } },
-    longMid:   { label: 'Slab pipe moved to the middle of a 60 ft wall', sys: ['new', 'sump'], pos: { x: 30, y: 1.5 } },
-    farWall:   { label: 'Slab pipe moved to the middle of the far 24 ft wall', sys: ['new', 'sump'], pos: { x: 58.5, y: 12 } },
-    farCorner: { label: 'Slab pipe moved to a far corner', sys: ['new', 'sump'], pos: { x: 58.5, y: 22.5 } },
+    longMid:   { label: 'Slab pipe moved to the middle of a 60 ft wall', sys: ['new', 'sump'], pos: { x: 30, y: 22.5 } },
+    farWall:   { label: 'Slab pipe moved to the middle of the far 24 ft wall', sys: ['new', 'sump'], pos: { x: 1.5, y: 12 } },
+    farCorner: { label: 'Slab pipe moved to a far corner', sys: ['new', 'sump'], pos: { x: 1.5, y: 1.5 } },
     existing:  { label: 'Current setup: slab pipe in its corner, window and door closed', sys: ['corner', 'sump'] },
     vent:      { label: 'Slab pipe left in its corner; window + opposite door open', sys: ['corner', 'sump'], vent: true },
     ventMid:   { label: 'Slab pipe moved to the middle; window + opposite door open', sys: ['new', 'sump'], pos: { x: 30, y: 12 }, vent: true },
@@ -414,7 +414,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
   var CORNERS = { ul: { x: 1.5, y: 1.5 }, ur: { x: 58.5, y: 1.5 }, ll: { x: 1.5, y: 22.5 }, lr: { x: 58.5, y: 22.5 } };
 
   var params = M.defaults();
-  params.pipeCorner = 'll';     // existing slab pipe: opposite corner of the same 24 ft wall as the sump
+  params.pipeCorner = 'lr';     // existing slab pipe: opposite corner of the same 24 ft wall as the sump
   params.baseFans = 'both';     // which existing fans ran during the baseline reading
   params.ach = 1.0;             // basement is poorly sealed to outside air
   params.ventAch = 4;           // window + opposite door open (cross-ventilation)
@@ -422,8 +422,8 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
   var view = 'rn';
   var S = {};
   var sc = {
-    A: { key: 'existing', pos: { x: 30, y: 12 }, pos2: { x: 45, y: 12 }, color: 'a' },
-    B: { key: 'twoPipes', pos: { x: 30, y: 12 }, pos2: { x: 45, y: 12 }, color: 'b' }
+    A: { key: 'existing', pos: { x: 30, y: 12 }, pos2: { x: 15, y: 12 }, color: 'a' },
+    B: { key: 'twoPipes', pos: { x: 30, y: 12 }, pos2: { x: 15, y: 12 }, color: 'b' }
   };
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (id) { return document.getElementById(id); };

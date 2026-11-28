@@ -61,7 +61,7 @@
       pipeLossK: 16600,     // Pa/(m3/s)^2, ~25 ft of 4" pipe/hose + elbows
       Dconcrete: 3e-9,      // m2/s effective radon diffusivity of slab
       // sump well: concrete sides, soil bottom, usually standing water
-      sumpCorner: 'ul',     // ul | ur | ll | lr (as drawn on the plan)
+      sumpCorner: 'ur',     // ul | ur | ll | lr (as drawn on the plan)
       sumpWater: true,      // standing water covers the soil bottom
       capLeakIn2: 3.0       // leakage area of the sump cap, in2 (0 = airtight)
     };
