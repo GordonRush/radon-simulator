@@ -1,3 +1,8 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Slab Radon Mitigation Simulator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,6 +23,7 @@
   --a: #2a6fdb;
   --b: #d9640f;
   --c: #00a383;
+  --d: #c2338f;
   --base: #45484d;
   --good: #2f7d32;
   --warn: #9a6400;
@@ -39,7 +45,7 @@
   :root:not([data-theme="light"]) {
     --bg: #111214; --surface: #17191c; --ink: #ecebe6; --muted: #a3a6ab; --line: #2d3034;
     --concrete: #5d5f63; --soil: #6e5a44; --soil-2: #4a3d2f;
-    --a: #4b8ef0; --b: #e57a2b; --c: #14b392; --base: #c4c6ca;
+    --a: #4b8ef0; --b: #e57a2b; --c: #14b392; --d: #d45ac8; --base: #c4c6ca;
     --good: #6cc070; --warn: #e0a83a; --bad: #ff7a66;
     --ramp-0: #1e1b26; --ramp-1: #6e4aa8; --ramp-2: #e2c9ff;
     --div-neg: #2bb3a3; --div-mid: #2a2c30; --div-pos: #ff7a52;
@@ -50,7 +56,7 @@
 :root[data-theme="dark"] {
   --bg: #111214; --surface: #17191c; --ink: #ecebe6; --muted: #a3a6ab; --line: #2d3034;
   --concrete: #5d5f63; --soil: #6e5a44; --soil-2: #4a3d2f;
-  --a: #4b8ef0; --b: #e57a2b; --c: #14b392; --base: #c4c6ca;
+  --a: #4b8ef0; --b: #e57a2b; --c: #14b392; --d: #d45ac8; --base: #c4c6ca;
   --good: #6cc070; --warn: #e0a83a; --bad: #ff7a66;
   --ramp-0: #1e1b26; --ramp-1: #6e4aa8; --ramp-2: #e2c9ff;
   --div-neg: #2bb3a3; --div-mid: #2a2c30; --div-pos: #ff7a52;
@@ -96,6 +102,8 @@ button:hover { border-color: var(--muted); }
 button.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
 select { border: 1px solid var(--line); background: var(--bg); border-radius: 4px; padding: 5px 8px; }
+select { max-width: 100%; text-overflow: ellipsis; }
+.scen-head select { flex: 1 1 220px; min-width: 0; }
 .clock { display: flex; align-items: baseline; gap: 8px; }
 .clock .mono { font-size: 1.1rem; font-weight: 600; }
 .phase { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); }
@@ -107,9 +115,9 @@ select { border: 1px solid var(--line); background: var(--bg); border-radius: 4p
 .spacer { flex: 1; }
 
 /* scenarios */
-.scen-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-@media (max-width: 1000px) { .scen-grid { grid-template-columns: minmax(0, 1fr); } }
-.scen { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 12px; min-width: 0; }
+.scen-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .scen-grid { grid-template-columns: minmax(0, 1fr); } }
+.scen { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 .scen-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .scen-head h2 { display: flex; align-items: center; gap: 8px; }
 .swatch { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
@@ -127,6 +135,10 @@ select { border: 1px solid var(--line); background: var(--bg); border-radius: 4p
 .stat .v small { font-weight: 400; color: var(--muted); font-size: 0.75rem; }
 .mapbox { position: relative; }
 canvas.map { width: 100%; display: block; border-radius: 3px; cursor: crosshair; touch-action: none; }
+.optline { font-size: 0.82rem; color: var(--muted); margin: 0; display: grid; gap: 6px; }
+.optline b { color: var(--ink); font-family: var(--font-mono); font-weight: 600; }
+.optbar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.optbar i { display: block; height: 100%; width: 0; background: var(--d); transition: width 0.2s; }
 .hover-line { font-size: 0.8rem; color: var(--muted); min-height: 1.3em; font-family: var(--font-mono); }
 
 .legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
@@ -139,7 +151,7 @@ canvas.map { width: 100%; display: block; border-radius: 3px; cursor: crosshair;
 .key i { display: inline-block; width: 18px; border-top: 2px solid var(--ink); }
 
 /* chart */
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 10px; min-width: 0; align-content: start; }
 .chart-wrap { position: relative; }
 canvas.chart { width: 100%; height: 300px; display: block; }
 .tip {
@@ -179,15 +191,16 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
 
 <div class="wrap">
   <header class="top">
-    <h1>Slab Radon Mitigation Simulator</h1>
+    <h1>Radon Mitigation Simulator: Basement, Crawlspace and Slab Wing</h1>
     <div class="spec">
-      <span>Slab <b>24 ft × 60 ft</b></span>
-      <span>Thickness <b>4 in</b> concrete</span>
-      <span>Soil <b>clay + sand</b></span>
-      <span>Sump <b>18 in deep</b>, concrete sides, soil bottom under standing water</span>
-      <span>Existing <b>2 fans</b>: corner slab pipe + sump cap, opposite corners of one 24 ft wall</span>
-      <span>Baseline target <b id="specTarget">20 pCi/L</b></span>
-      <span>Reading with both fans on <b>over 20 pCi/L</b></span>
+      <span>Main block <b>24 ft × 54–65 ft</b> + angled addition <b>18.5 × 26.5 ft</b></span>
+      <span>Basement slab <b>80 in</b> below the ground floor</span>
+      <span>Crawlspace slab <b>56 in</b> below, under the addition</span>
+      <span>West wing slab-on-grade <b>8 in</b> below</span>
+      <span>Soil <b>clay + sand</b>, slabs <b>4 in</b> concrete</span>
+      <span>Sump <b>18 in deep</b>, water on its soil bottom</span>
+      <span>Existing <b>2 fans</b>: sump cap + slab pipe, west corners of the basement</span>
+      <span>Basement reading, both fans on <b id="specTarget">20 pCi/L</b></span>
       <span>Basement <b>poorly sealed</b> to outside air</span>
     </div>
   </header>
@@ -212,10 +225,10 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
     <span class="label">Map shows</span>
     <div class="seg" role="group" aria-label="Map layer">
       <button type="button" id="viewRn" aria-pressed="true">Sub-slab radon</button>
-      <button type="button" id="viewP" aria-pressed="false">Pressure vs. indoors</button>
+      <button type="button" id="viewP" aria-pressed="false">Pressure vs. room above</button>
     </div>
     <div class="scale"><span id="scaleLo">0</span><canvas id="scaleBar" width="180" height="10"></canvas><span id="scaleHi">—</span></div>
-    <span class="key" id="neutralKey"><i></i>Neutral line (sub-slab = indoor pressure)</span>
+    <span class="key" id="neutralKey"><i></i>Neutral line (sub-slab = room pressure)</span>
   </div>
 
   <section class="scen-grid">
@@ -225,11 +238,12 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
         <select id="placeA" aria-label="Option A"></select>
       </div>
       <div class="readout">
-        <div><div class="label">Indoor radon</div><div class="big"><span id="inA">—</span><small>pCi/L</small></div></div>
+        <div><div class="label">Basement radon</div><div class="big"><span id="inA">—</span><small>pCi/L</small></div></div>
         <span class="status" id="stA" data-s="bad"></span>
       </div>
+      <p class="sumpline" id="znA"></p>
       <div class="mapbox"><canvas class="map" id="mapA" aria-label="Plan view of slab for option A"></canvas></div>
-      <div class="hover-line" id="hovA">Click inside the slab to move pipe A.</div>
+      <div class="hover-line" id="hovA">Click on any slab to move option A’s pipe.</div>
       <div class="stats">
         <div class="stat"><div class="label">Fan flow</div><div class="v" id="cfmA">—</div></div>
         <div class="stat"><div class="label">Soil gas moved</div><div class="v" id="suA">—</div></div>
@@ -244,11 +258,12 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
         <select id="placeB" aria-label="Option B"></select>
       </div>
       <div class="readout">
-        <div><div class="label">Indoor radon</div><div class="big"><span id="inB">—</span><small>pCi/L</small></div></div>
+        <div><div class="label">Basement radon</div><div class="big"><span id="inB">—</span><small>pCi/L</small></div></div>
         <span class="status" id="stB" data-s="bad"></span>
       </div>
+      <p class="sumpline" id="znB"></p>
       <div class="mapbox"><canvas class="map" id="mapB" aria-label="Plan view of slab for option B"></canvas></div>
-      <div class="hover-line" id="hovB">Click inside the slab to move pipe B.</div>
+      <div class="hover-line" id="hovB">Click on any slab to move option B’s pipe.</div>
       <div class="stats">
         <div class="stat"><div class="label">Fan flow</div><div class="v" id="cfmB">—</div></div>
         <div class="stat"><div class="label">Soil gas moved</div><div class="v" id="suB">—</div></div>
@@ -263,11 +278,12 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
         <select id="placeC" aria-label="Option C"></select>
       </div>
       <div class="readout">
-        <div><div class="label">Indoor radon</div><div class="big"><span id="inC">—</span><small>pCi/L</small></div></div>
+        <div><div class="label">Basement radon</div><div class="big"><span id="inC">—</span><small>pCi/L</small></div></div>
         <span class="status" id="stC" data-s="bad"></span>
       </div>
+      <p class="sumpline" id="znC"></p>
       <div class="mapbox"><canvas class="map" id="mapC" aria-label="Plan view of slab for option C"></canvas></div>
-      <div class="hover-line" id="hovC">Click inside the slab to move pipe C.</div>
+      <div class="hover-line" id="hovC">Click on any slab to move option C’s pipe.</div>
       <div class="stats">
         <div class="stat"><div class="label">Fan flow</div><div class="v" id="cfmC">—</div></div>
         <div class="stat"><div class="label">Soil gas moved</div><div class="v" id="suC">—</div></div>
@@ -276,21 +292,47 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
       </div>
       <p class="sumpline" id="smC"></p>
     </article>
+    <article class="scen" id="scenD">
+      <div class="scen-head">
+        <h2><span class="swatch" style="background:var(--d)"></span>Option D</h2>
+        <select id="objD" aria-label="What option D optimizes">
+          <option value="occupied" selected>Optimal for basement + ground floor</option>
+          <option value="basement">Optimal for the basement</option>
+          <option value="all">Optimal for all three spaces</option>
+        </select>
+      </div>
+      <div class="readout">
+        <div><div class="label">Basement radon</div><div class="big"><span id="inD">—</span><small>pCi/L</small></div></div>
+        <span class="status" id="stD" data-s="bad"></span>
+      </div>
+      <p class="sumpline" id="znD"></p>
+      <div class="mapbox"><canvas class="map" id="mapD" aria-label="Plan view of slab for option D"></canvas></div>
+      <div class="hover-line" id="hovD">Click on any slab to move option D’s pipe.</div>
+      <p class="optline" id="optD"><span id="optTextD">Searching…</span><span class="optbar" aria-hidden="true"><i id="optBarD"></i></span></p>
+      <div class="stats">
+        <div class="stat"><div class="label">Fan flow</div><div class="v" id="cfmD">—</div></div>
+        <div class="stat"><div class="label">Soil gas moved</div><div class="v" id="suD">—</div></div>
+        <div class="stat"><div class="label">Slab depressurized</div><div class="v" id="covD">—</div></div>
+        <div class="stat"><div class="label">Radon exhausted</div><div class="v" id="exD">—</div></div>
+      </div>
+      <p class="sumpline" id="smD"></p>
+    </article>
   </section>
 
   <section class="panel">
     <div class="scen-head">
-      <h2>Indoor radon over time</h2>
+      <h2>Basement radon over time</h2>
       <div class="legend-row" style="gap:14px">
         <span class="key"><i style="border-color:var(--base)"></i>Before the change (shared)</span>
         <span class="key"><i style="border-color:var(--a)"></i><span id="legA">Pipe A</span></span>
         <span class="key"><i style="border-color:var(--b)"></i><span id="legB">Pipe B</span></span>
         <span class="key"><i style="border-color:var(--c)"></i><span id="legC">Pipe C</span></span>
+        <span class="key"><i style="border-color:var(--d)"></i><span id="legD">Pipe D</span></span>
         <span class="key"><i style="border-top-style:dashed;border-color:var(--bad)"></i>EPA action level 4 pCi/L</span>
       </div>
     </div>
     <div class="chart-wrap" id="chartWrap">
-      <canvas class="chart" id="chart" aria-label="Indoor radon concentration versus time for both pipe placements"></canvas>
+      <canvas class="chart" id="chart" aria-label="Basement radon concentration versus time for each option"></canvas>
       <div class="tip" id="tip" hidden></div>
     </div>
   </section>
@@ -300,7 +342,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
     <p class="muted" style="font-size:0.88rem">Short-term tests follow EPA closed-house protocol: a 48-hour test after 12 hours closed (hours 0–48), and a 48-hour retest starting at least 24 hours after the change is made at hour 48 (hours 120–168).</p>
     <div class="tbl-wrap">
       <table>
-        <thead><tr><th>Option</th><th>Baseline test</th><th>Post-mitigation test</th><th>Reduction</th><th>Total fan flow</th><th>Soil gas moved</th><th>Slab depressurized</th></tr></thead>
+        <thead><tr><th>Option</th><th>Basement baseline</th><th>Basement retest</th><th>Reduction</th><th>Crawlspace retest</th><th>Ground floor retest</th><th>Total fan flow</th><th>Soil gas moved</th><th>Slabs depressurized</th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
     </div>
@@ -314,12 +356,15 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
       <div class="form">
         <div class="field"><div class="field-top"><label for="sand">Sand fraction of soil</label><output id="sandOut">50%</output></div>
           <input type="range" id="sand" min="0" max="100" step="5" value="50"></div>
-        <div class="field"><div class="field-top"><label for="target">Baseline indoor reading</label><output id="targetOut">20 pCi/L</output></div>
+        <div class="field"><div class="field-top"><label for="target">Baseline basement reading</label><output id="targetOut">20 pCi/L</output></div>
           <input type="range" id="target" min="4" max="60" step="1" value="20"></div>
-        <div class="field"><div class="field-top"><label for="stack">House depressurization (stack effect)</label><output id="stackOut">4.0 Pa</output></div>
+        <div class="field"><div class="field-top"><label for="stack">Basement depressurization (stack effect; less for higher slabs)</label><output id="stackOut">4.0 Pa</output></div>
           <input type="range" id="stack" min="1" max="10" step="0.5" value="4"></div>
-        <div class="field"><div class="field-top"><label for="ach">Air changes per hour, house closed (leaky basement)</label><output id="achOut">1.00</output></div>
+        <div class="field"><div class="field-top"><label for="ach">Basement air changes per hour, house closed (leaky)</label><output id="achOut">1.00</output></div>
           <input type="range" id="ach" min="0.15" max="2" step="0.05" value="1"></div>
+        <div class="field"><div class="field-top"><label for="crawlMix">Crawlspace ↔ basement air exchange</label><output id="crawlMixOut">2.0 /h</output></div>
+          <input type="range" id="crawlMix" min="0" max="6" step="0.5" value="2" aria-describedby="crawlMixNote">
+          <div class="muted" id="crawlMixNote" style="font-size:0.78rem">Air changes per hour of the crawlspace volume traded with the basement. 0 = crawlspace closed off from the basement.</div></div>
         <div class="field"><div class="field-top"><label for="crack">Leakage through slab cracks (interior, not the wall joint)</label><output id="crackOut">1× typical</output></div>
           <input type="range" id="crack" min="-1" max="2.5" step="0.05" value="0" aria-describedby="crackNote">
           <div class="muted" id="crackNote" style="font-size:0.78rem">Logarithmic. 1× is hairline shrinkage cracks; 100× is wide or numerous open cracks. The baseline is recalibrated to the target reading.</div></div>
@@ -331,20 +376,21 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
             <option value="std" selected>Standard: 1.6 in WC max, 150 cfm max</option>
             <option value="high">High-suction: 3.8 in WC max, 110 cfm max</option>
           </select></div>
-        <label class="check" for="sealed"><input type="checkbox" id="sealed"> Seal the slab-to-wall joint and cracks</label>
-        <div class="field"><div class="field-top"><label for="sumpCorner">Sump location</label></div>
-          <select id="sumpCorner">
-            <option value="ur" selected>Upper-right corner</option>
-            <option value="lr">Lower-right corner</option>
-            <option value="ul">Upper-left corner</option>
-            <option value="ll">Lower-left corner</option>
+        <div class="field"><div class="field-top"><label for="pipeIn">New slab pipe diameter (moved or added pipes)</label></div>
+          <select id="pipeIn">
+            <option value="4" selected>4 in Schedule 40 PVC</option>
+            <option value="3">3 in Schedule 40 PVC</option>
           </select></div>
-        <div class="field"><div class="field-top"><label for="pipeCorner">Existing corner slab pipe</label></div>
+        <label class="check" for="sealed"><input type="checkbox" id="sealed"> Seal the slab-to-wall joint and cracks</label>
+        <div class="field"><div class="field-top"><label for="sumpCorner">Sump location (basement)</label></div>
+          <select id="sumpCorner">
+            <option value="ll" selected>South-west corner (lower left on the plan)</option>
+            <option value="ul">North-west corner (upper left on the plan)</option>
+          </select></div>
+        <div class="field"><div class="field-top"><label for="pipeCorner">Existing slab pipe (basement)</label></div>
           <select id="pipeCorner">
-            <option value="lr" selected>Lower-right: same 24 ft wall as the sump, opposite corner</option>
-            <option value="ur">Upper-right: beside the sump</option>
-            <option value="ul">Upper-left corner</option>
-            <option value="ll">Lower-left corner</option>
+            <option value="ul" selected>North-west corner (upper left on the plan)</option>
+            <option value="ll">South-west corner (lower left on the plan)</option>
           </select></div>
         <div class="field"><div class="field-top"><label for="baseFans">Fans running during the baseline reading</label></div>
           <select id="baseFans">
@@ -358,55 +404,60 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
         <label class="check" for="sumpWater"><input type="checkbox" id="sumpWater" checked> Standing water covers the sump&#39;s soil bottom</label>
         <div class="field"><div class="field-top"><label for="ventAch">Window + door open: air changes per hour</label><output id="ventAchOut">4.0 /h</output></div>
           <input type="range" id="ventAch" min="1" max="12" step="0.5" value="4"></div>
-        <div class="field"><div class="field-top"><label for="ventDp">Window + door open: basement pressure below outdoors</label><output id="ventDpOut">0.5 Pa</output></div>
+        <div class="field"><div class="field-top"><label for="ventDp">Window + door open: basement pressure below outdoors (other levels scale with it)</label><output id="ventDpOut">0.5 Pa</output></div>
           <input type="range" id="ventDp" min="0" max="4" step="0.25" value="0.5"></div>
         <label class="check" for="sealCapOnMove"><input type="checkbox" id="sealCapOnMove"> Also seal the sump cap airtight when the slab pipe is moved (the sump fan stays)</label>
       </div>
     </div>
     <div class="panel">
       <h2>What is being modeled</h2>
-      <svg class="xsec" viewBox="0 0 520 230" role="img" aria-label="Cross-section: house on 4 inch slab over clay and sand soil, pipe through slab to an inline fan in the attic, exhausting above the roof">
-        <rect x="0" y="150" width="520" height="80" fill="var(--soil-2)"/>
-        <rect x="0" y="190" width="520" height="40" fill="var(--soil)" opacity="0.55"/>
-        <polygon points="70,70 260,14 450,70" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
-        <rect x="80" y="70" width="360" height="74" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.5"/>
-        <rect x="80" y="144" width="360" height="7" fill="var(--concrete)"/>
-        <rect x="74" y="144" width="8" height="34" fill="var(--concrete)"/>
-        <rect x="438" y="144" width="8" height="34" fill="var(--concrete)"/>
-        <circle cx="260" cy="162" r="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="2 2"/>
-        <rect x="88" y="144" width="26" height="46" fill="var(--bg)"/>
-        <rect x="88" y="144" width="4" height="46" fill="var(--concrete)"/>
-        <rect x="110" y="144" width="4" height="46" fill="var(--concrete)"/>
-        <rect x="92" y="180" width="18" height="10" fill="var(--water)" opacity="0.85"/>
-        <path d="M86 142 h30" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="6 2"/>
-        <path d="M101 142 v-40 h40" stroke="var(--b)" stroke-width="4" fill="none"/>
-        <rect x="130" y="94" width="18" height="16" rx="3" fill="var(--ink)"/>
-        <rect x="420" y="40" width="7" height="114" fill="var(--base)"/>
-        <rect x="414" y="64" width="19" height="16" rx="3" fill="var(--ink)"/>
-        <circle cx="423" cy="160" r="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="2 2"/>
-        <rect x="256" y="26" width="8" height="128" fill="var(--a)"/>
-        <rect x="249" y="80" width="22" height="20" rx="3" fill="var(--ink)"/>
-        <path d="M260 26 v-14 M254 18 l6 -7 6 7" stroke="var(--a)" stroke-width="2" fill="none"/>
-        <path d="M150 200 q40 -20 100 -36 M370 200 q-40 -20 -100 -36 M120 175 q60 -10 130 -12" stroke="var(--ramp-1)" stroke-width="1.5" fill="none" stroke-dasharray="3 3"/>
-        <text x="280" y="94">inline fan</text>
-        <text x="276" y="20">exhaust above roof</text>
-        <text x="300" y="140">slab pipe, moved (option)</text>
-        <text x="282" y="174">suction pit</text>
-        <text x="122" y="140">4 in slab</text>
-        <text x="8" y="168">footing</text>
-        <text x="120" y="186">sump: concrete sides, water on soil bottom</text>
-        <text x="152" y="106">existing fan on loose cap</text>
-        <text x="346" y="58">existing corner pipe + fan</text>
-        <text x="8" y="215">clay + sand soil, soil gas Rn</text>
-        <text x="160" y="86">indoor air, 8 ft ceiling</text>
+      <svg class="xsec" viewBox="0 0 520 240" role="img" aria-label="Cross-section, west to east: slab-on-grade wing 8 inches below the ground floor, basement with its slab 80 inches below, and crawlspace with its slab 56 inches below, all over clay and sand soil">
+        <rect x="0" y="58" width="520" height="182" fill="var(--soil-2)"/>
+        <rect x="0" y="196" width="520" height="44" fill="var(--soil)" opacity="0.55"/>
+        <rect x="20" y="12" width="484" height="38" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.5"/>
+        <rect x="114" y="54" width="216" height="76" fill="var(--surface)"/>
+        <rect x="334" y="54" width="166" height="52" fill="var(--surface)"/>
+        <rect x="20" y="50" width="484" height="4" fill="var(--muted)"/>
+        <rect x="20" y="58" width="90" height="4" fill="var(--concrete)"/>
+        <rect x="114" y="130" width="216" height="4" fill="var(--concrete)"/>
+        <rect x="334" y="106" width="166" height="4" fill="var(--concrete)"/>
+        <rect x="16" y="54" width="4" height="46" fill="var(--concrete)"/>
+        <rect x="110" y="54" width="4" height="88" fill="var(--concrete)"/>
+        <rect x="330" y="54" width="4" height="8" fill="var(--concrete)"/>
+        <rect x="330" y="80" width="4" height="62" fill="var(--concrete)"/>
+        <rect x="500" y="54" width="4" height="64" fill="var(--concrete)"/>
+        <path d="M318 71 h28 M322 67 l-4 4 4 4 M342 67 l4 4 -4 4" stroke="var(--ink)" stroke-width="1.5" fill="none"/>
+        <rect x="120" y="134" width="22" height="20" fill="var(--bg)"/>
+        <rect x="120" y="134" width="3" height="20" fill="var(--concrete)"/>
+        <rect x="139" y="134" width="3" height="20" fill="var(--concrete)"/>
+        <rect x="123" y="147" width="16" height="7" fill="var(--water)" opacity="0.85"/>
+        <path d="M118 129 h26" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="6 2"/>
+        <path d="M131 128 v-14" stroke="var(--ink)" stroke-width="3"/>
+        <rect x="124" y="104" width="14" height="11" rx="2" fill="var(--ink)"/>
+        <rect x="156" y="12" width="6" height="118" fill="var(--base)"/>
+        <rect x="152" y="80" width="14" height="11" rx="2" fill="var(--ink)"/>
+        <circle cx="159" cy="138" r="6" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="2 2"/>
+        <rect x="236" y="12" width="6" height="118" fill="none" stroke="var(--muted)" stroke-dasharray="3 2"/>
+        <rect x="418" y="12" width="6" height="94" fill="none" stroke="var(--muted)" stroke-dasharray="3 2"/>
+        <path d="M60 200 q-6 -60 0 -136 M239 200 q6 -30 0 -62 M421 200 q-6 -40 0 -86" stroke="var(--ramp-1)" stroke-width="1.5" fill="none" stroke-dasharray="3 3"/>
+        <text x="28" y="34">ground floor</text>
+        <text x="24" y="76">wing slab, 8 in</text>
+        <text x="172" y="110">basement, slab 80 in</text>
+        <text x="342" y="96">crawlspace, slab 56 in</text>
+        <text x="348" y="64">air exchange</text>
+        <text x="170" y="90">existing pipe + fan</text>
+        <text x="146" y="168">sump: water on soil bottom, fan on loose cap</text>
+        <text x="246" y="44">possible new pipes</text>
+        <text x="8" y="230">clay + sand soil; footings set how far gas must dip between zones</text>
       </svg>
       <div class="notes">
         <ul>
-          <li>The plan-view grid covers the slab plus 10 ft of soil around it, in 1 ft cells. Soil gas moves by Darcy flow through a 2 m soil layer. Beyond the slab the ground surface is open to outdoor air. Under the slab, gas can only leave through the slab: mostly the slab-to-wall joint, plus small interior cracks.</li>
-          <li>The house sits a few pascals below outdoor pressure (stack effect), which pulls soil gas up through the slab joint. Radon also diffuses through the 4 in concrete, with decay.</li>
-          <li>The fan holds the suction pit at a pressure set by where the fan curve meets the soil's resistance and the pipe losses. Wherever the slab is pulled below indoor pressure, air flows down through the cracks and no radon is carried in.</li>
-          <li>The existing system has two fans at opposite corners of one 24 ft wall. One is on a suction pipe through the slab. The other is on a loosely capped sump with concrete sides and a soil bottom, which standing water usually covers. With the water blocking the soil, the sump fan mostly pulls house air through the cap gaps, modeled as an orifice. Each fan runs where its own fan curve meets the soil, cap and hose resistance. Because both fans pull on the same soil, they are solved together.</li>
-          <li>The soil's radon level is calibrated so the untreated house reads exactly the target. Radon in the soil gas and indoor air is then stepped forward in 10-minute steps.</li>
+          <li>The plan-view grid covers the ground-floor footprint plus 10 ft of soil around it, in 1 ft cells. It has three slabs: the slab-on-grade wing at the west end (8 in below the floor), the basement (80 in) and the crawlspace under the angled addition (56 in).</li>
+          <li>Soil gas moves by Darcy flow through one soil layer whose bottom is 2 m below the basement slab, so the layer is thinner under deeper slabs. To pass from one zone to the next, gas must go under the deeper zone's footing. Beyond the house the ground surface is open to outdoor air. Under each slab, gas can only leave through that slab: mostly the slab-to-wall joint, plus interior cracks.</li>
+          <li>There are three air spaces. The basement is where the reading is taken. The crawlspace trades air with the basement. The ground floor gets the wing slab's radon plus basement air rising through the house. Each sits a few pascals below outdoor pressure (stack effect), more for deeper floors, which pulls soil gas up through its slab. Radon also diffuses through the 4 in concrete, with decay.</li>
+          <li>A fan holds its suction pit at a pressure set by where the fan curve meets the soil's resistance and the pipe losses. Wherever a slab is pulled below the pressure of the room above it, air flows down through the cracks and no radon is carried in. A pit only draws from under its own slab directly; it reaches the other slabs through the soil beneath the footings.</li>
+          <li>The existing system has two fans at the west corners of the basement. One is on a suction pipe through the slab. The other is on a loosely capped sump with concrete sides and a soil bottom, which standing water usually covers. With the water blocking the soil, the sump fan mostly pulls basement air through the cap gaps, modeled as an orifice. Because both fans pull on the same soil, they are solved together.</li>
+          <li>The soil's radon level is calibrated so the basement, as tested, reads exactly the target. Radon in the soil gas and all three air spaces is then stepped forward in 10-minute steps.</li>
         </ul>
       </div>
     </div>
@@ -414,6 +465,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
 </div>
 
 <script src="model.js"></script>
+<script src="optimize.js"></script>
 <script>
 (function () {
   'use strict';
@@ -424,45 +476,54 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
   /* Options compared after hour 48. sys: 'corner' = existing corner slab pipe,
      'sump' = existing fan on the sump cap, 'new' = a new slab pipe (the sump fan moved onto it). */
   /* The sump fan never moves; each option relocates only the slab pipe and its fan. */
+  var CC = M.geometry(M.defaults()).crawlCenter;
+  var CRAWL_PT = { x: Math.round(CC.x * 10) / 10, y: Math.round(CC.y * 10) / 10 };   // middle of the crawlspace
   var OPTIONS = {
-    twoPipes:  { label: 'Two movable slab pipes manifolded to one fan', sys: ['manifold', 'sump'], pos: { x: 30, y: 12 }, pos2: { x: 15, y: 12 }, movable: true },
-    middle:    { label: 'Slab pipe moved to the middle of the slab', sys: ['new', 'sump'], pos: { x: 30, y: 12 } },
-    longMid:   { label: 'Slab pipe moved to the middle of a 60 ft wall', sys: ['new', 'sump'], pos: { x: 30, y: 22.5 } },
-    farWall:   { label: 'Slab pipe moved to the middle of the far 24 ft wall', sys: ['new', 'sump'], pos: { x: 1.5, y: 12 } },
-    farCorner: { label: 'Slab pipe moved to a far corner', sys: ['new', 'sump'], pos: { x: 1.5, y: 1.5 } },
+    twoPipes:  { label: 'Two movable slab pipes manifolded to one fan', sys: ['manifold', 'sump'], pos: { x: 28, y: 12 }, pos2: { x: 44, y: 12 }, movable: true },
+    bsmtCrawl: { label: 'Basement pipe + crawlspace pipe manifolded to one fan', sys: ['manifold', 'sump'], pos: { x: 36, y: 12 }, pos2: CRAWL_PT, movable: true },
+    middle:    { label: 'Slab pipe moved to the middle of the basement', sys: ['new', 'sump'], pos: { x: 36, y: 12 } },
+    crawl:     { label: 'Slab pipe moved to the middle of the crawlspace', sys: ['new', 'sump'], pos: CRAWL_PT },
+    longMid:   { label: 'Slab pipe moved to the middle of the basement south wall', sys: ['new', 'sump'], pos: { x: 36, y: 22.7 } },
+    farWall:   { label: 'Slab pipe moved to the basement east (slanted) wall', sys: ['new', 'sump'], pos: { x: 57.6, y: 12 } },
+    farCorner: { label: 'Slab pipe moved to the basement south-east corner', sys: ['new', 'sump'], pos: { x: 62.3, y: 22.7 } },
+    wing:      { label: 'Slab pipe moved to the slab-on-grade wing', sys: ['new', 'sump'], pos: { x: 6, y: 12 } },
     existing:  { label: 'Current setup: slab pipe in its corner, window and door closed', sys: ['corner', 'sump'] },
     vent:      { label: 'Slab pipe left in its corner; window + opposite door open', sys: ['corner', 'sump'], vent: true },
-    ventMid:   { label: 'Slab pipe moved to the middle; window + opposite door open', sys: ['new', 'sump'], pos: { x: 30, y: 12 }, vent: true },
-    custom:    { label: 'Slab pipe moved to a clicked spot', sys: ['new', 'sump'], pos: null }
+    ventMid:   { label: 'Slab pipe moved to the middle of the basement; window + opposite door open', sys: ['new', 'sump'], pos: { x: 36, y: 12 }, vent: true },
+    custom:    { label: 'Slab pipe moved to a clicked spot', sys: ['new', 'sump'], pos: null },
+    optimal:   { label: 'Optimal: two slab pipes, each on its own fan', sys: ['new', 'new2', 'sump'], hidden: true }
   };
-  var CORNERS = { ul: { x: 1.5, y: 1.5 }, ur: { x: 58.5, y: 1.5 }, ll: { x: 1.5, y: 22.5 }, lr: { x: 58.5, y: 22.5 } };
 
   var params = M.defaults();
-  params.pipeCorner = 'lr';     // existing slab pipe: opposite corner of the same 24 ft wall as the sump
+  params.pipeCorner = 'ul';     // existing slab pipe: the other west corner of the basement (sump is 'll')
   params.baseFans = 'both';     // which existing fans ran during the baseline reading
   params.ach = 1.0;             // basement is poorly sealed to outside air
   params.ventAch = 4;           // window + opposite door open (cross-ventilation)
-  params.ventDp = 0.5;          // Pa below outdoors with big openings on two walls
+  params.ventDp = 0.5;
+  params.newPipeIn = 4;          // diameter of moved/added slab pipes, in          // Pa below outdoors with big openings on two walls
   var view = 'rn';
   var S = {};
   var sc = {
-    A: { key: 'existing', pos: { x: 30, y: 12 }, pos2: { x: 15, y: 12 }, color: 'a' },
-    B: { key: 'twoPipes', pos: { x: 30, y: 12 }, pos2: { x: 15, y: 12 }, color: 'b' },
-    C: { key: 'middle', pos: { x: 30, y: 12 }, pos2: { x: 15, y: 12 }, color: 'c' }
+    A: { key: 'existing', pos: { x: 36, y: 12 }, pos2: { x: 44, y: 12 }, color: 'a' },
+    B: { key: 'twoPipes', pos: { x: 28, y: 12 }, pos2: { x: 44, y: 12 }, color: 'b' },
+    C: { key: 'middle', pos: { x: 36, y: 12 }, pos2: { x: 44, y: 12 }, color: 'c' },
+    D: { key: 'optimal', pos: { x: 36, y: 12 }, pos2: { x: CRAWL_PT.x, y: CRAWL_PT.y }, color: 'd' }
   };
-  var KEYS = ['A', 'B', 'C'];
+  var KEYS = ['A', 'B', 'C', 'D'];
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (id) { return document.getElementById(id); };
 
   KEYS.forEach(function (k) {
     var sel = $('place' + k);
+    if (!sel) return;                    // option D has no option list: the search places its pipes
     Object.keys(OPTIONS).forEach(function (ok) {
+      if (OPTIONS[ok].hidden) return;
       var o = document.createElement('option'); o.value = ok; o.textContent = OPTIONS[ok].label; sel.appendChild(o);
     });
     sel.value = sc[k].key;
     sel.addEventListener('change', function () {
       sc[k].key = sel.value;
-      $('hov' + k).textContent = sel.value === 'existing' ? 'Current setup: the slab pipe stays in its corner.' : (OPTIONS[sc[k].key].sys.indexOf('manifold') >= 0 ? 'Click inside the slab to move the nearer of option ' + k + '’s two slab pipes there.' : 'Click inside the slab to move option ' + k + '’s slab pipe there.');
+      $('hov' + k).textContent = sel.value === 'existing' ? 'Current setup: the slab pipe stays in its corner.' : (OPTIONS[sc[k].key].sys.indexOf('manifold') >= 0 ? 'Click on any slab to move the nearer of option ' + k + '’s two pipes there.' : 'Click on any slab to move option ' + k + '’s pipe there.');
       if (sel.value === 'custom') { sc[k].key = 'custom'; pipesChanged(k); return; }
       sc[k].key = sel.value;
       if (OPTIONS[sel.value].pos) sc[k].pos = Object.assign({}, OPTIONS[sel.value].pos);
@@ -473,16 +534,16 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
 
   /* ---------- system layouts ---------- */
   function cornerPipePos() {
-    var c = Object.assign({}, CORNERS[params.pipeCorner]);
-    if (params.pipeCorner === params.sumpCorner) c.x += c.x < 30 ? 3 : -3;   // beside the sump
+    var c = M.basementCorner(params, params.pipeCorner, 1.5);
+    if (params.pipeCorner === params.sumpCorner) c.x += 3;   // beside the sump
     return c;
   }
   function sysOf(name, k) {
     if (name === 'sump') return { type: 'sump', tag: 'sump' };
-    if (name === 'corner') { var c = cornerPipePos(); return { type: 'pit', x: c.x, y: c.y, tag: 'corner' }; }
-    if (name === 'manifold') return { type: 'pit', pits: [{ x: sc[k].pos.x, y: sc[k].pos.y }, { x: sc[k].pos2.x, y: sc[k].pos2.y }], tag: 'manifold' };
-    if (name === 'new2') return { type: 'pit', x: sc[k].pos2.x, y: sc[k].pos2.y, tag: 'new2' };
-    return { type: 'pit', x: sc[k].pos.x, y: sc[k].pos.y, tag: 'new' };
+    if (name === 'corner') { var c = cornerPipePos(); return { type: 'pit', x: c.x, y: c.y, tag: 'corner', pipeIn: 4 }; }
+    if (name === 'manifold') return { type: 'pit', pits: [{ x: sc[k].pos.x, y: sc[k].pos.y }, { x: sc[k].pos2.x, y: sc[k].pos2.y }], tag: 'manifold', pipeIn: params.newPipeIn };
+    if (name === 'new2') return { type: 'pit', x: sc[k].pos2.x, y: sc[k].pos2.y, tag: 'new2', pipeIn: params.newPipeIn };
+    return { type: 'pit', x: sc[k].pos.x, y: sc[k].pos.y, tag: 'new', pipeIn: params.newPipeIn };
   }
   function baseCfg() {
     var m = { both: ['corner', 'sump'], pipe: ['corner'], sump: ['sump'], none: [] }[params.baseFans];
@@ -500,7 +561,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
   var tok = {};
   function readTokens() {
     var cs = getComputedStyle(document.documentElement);
-    ['bg', 'surface', 'ink', 'muted', 'line', 'a', 'b', 'c', 'base', 'bad', 'good', 'warn', 'ramp-0', 'ramp-1', 'ramp-2',
+    ['bg', 'surface', 'ink', 'muted', 'line', 'a', 'b', 'c', 'd', 'base', 'bad', 'good', 'warn', 'ramp-0', 'ramp-1', 'ramp-2',
      'div-neg', 'div-mid', 'div-pos', 'outside', 'band', 'concrete', 'soil', 'water'].forEach(function (n) {
       tok[n] = cs.getPropertyValue('--' + n).trim();
     });
@@ -540,8 +601,9 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
     var h0 = { t: H0, base: b.Cin };
     KEYS.forEach(function (k) { S[k] = null; h0[k] = null; });
     S.hist = [h0];
-    S.testSum = 0; S.testN = 0; S.post = { A: 0, B: 0, C: 0 }; S.postN = 0;
+    S.testSum = 0; S.testN = 0; S.post = {}; KEYS.forEach(function (k) { S.post[k] = [0, 0, 0]; }); S.postN = 0;
     S.playing = true; $('btnPlay').textContent = 'Pause';
+    maybeOptimize();
     if (reduced) advanceTo(END_T);
     drawAll();
   }
@@ -564,7 +626,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
     } else {
       KEYS.forEach(function (k) { S[k].step(DT); });
       S.t = t1;
-      if (S.t > POST0 + 1e-9) { KEYS.forEach(function (k) { S.post[k] += S[k].Cin; }); S.postN++; }
+      if (S.t > POST0 + 1e-9) { KEYS.forEach(function (k) { for (var z = 0; z < 3; z++) S.post[k][z] += S[k].Cz[z]; }); S.postN++; }
       var hp = { t: S.t, base: null };
       KEYS.forEach(function (k) { hp[k] = S[k].Cin; });
       S.hist.push(hp);
@@ -578,12 +640,12 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
   // option changed: after the change point, re-run that option from the hour-48 snapshot
   function pipesChanged(k) {
     if (S.snap) {
-      var s = makeScen(k), t = FAN_T, i0 = 0, sum = 0;
+      var s = makeScen(k), t = FAN_T, i0 = 0, sum = [0, 0, 0];
       for (var i = 0; i < S.hist.length; i++) if (S.hist[i].t >= FAN_T - 1e-9) { i0 = i; break; }
       for (i = i0 + 1; i < S.hist.length; i++) {
         s.step(DT); t += DT_H;
         S.hist[i][k] = s.Cin;
-        if (t > POST0 + 1e-9) sum += s.Cin;
+        if (t > POST0 + 1e-9) for (var z = 0; z < 3; z++) sum[z] += s.Cz[z];
       }
       S[k] = s;
       S.post[k] = sum;
@@ -632,7 +694,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
         rgb = ramp(s.C[id] / S.cInf);
         if (!g.slab[id]) rgb = mix(rgb, tok.rgb.outside, 0.55);
       } else {
-        rgb = g.slab[id] ? diverge(s.P[id] - pin) : tok.rgb.outside;
+        rgb = g.slab[id] ? diverge(s.P[id] - s.Pref[id]) : tok.rgb.outside;
       }
       d[id * 4] = rgb[0]; d[id * 4 + 1] = rgb[1]; d[id * 4 + 2] = rgb[2]; d[id * 4 + 3] = 255;
     }
@@ -641,16 +703,28 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
     ctx.clearRect(0, 0, c.w, c.h);
     ctx.drawImage(off, 0, 0, c.w, c.h);
 
-    ctx.strokeStyle = tok.ink; ctx.lineWidth = 2;
-    ctx.strokeRect(g.x0 * cell, g.y0 * cell, (g.x1 - g.x0) * cell, (g.y1 - g.y0) * cell);
+    // walls of the three zones
+    ctx.strokeStyle = tok.ink; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    [M.Z_BSMT, M.Z_CRAWL, M.Z_SLAB].forEach(function (z) {
+      ctx.beginPath();
+      g.polys[z].forEach(function (pt, i) { var X = (g.x0 + pt[0]) * cell, Y = (g.y0 + pt[1]) * cell; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+      ctx.closePath(); ctx.stroke();
+    });
+    ctx.font = '600 10px ' + bodyFont(); ctx.fillStyle = tok.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    [['Wing', 6.1, 10.5], ['8 in', 6.1, 13.5], ['Basement · 80 in', 43, 3], ['Crawlspace · 56 in', 71, 2]].forEach(function (l) {
+      ctx.fillText(l[0], (g.x0 + l[1]) * cell, (g.y0 + l[2]) * cell);
+    });
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 
     // neutral-pressure line
     ctx.beginPath(); ctx.lineWidth = 1.5; ctx.strokeStyle = tok.ink; ctx.setLineDash([4, 3]);
     var nx = g.nx;
-    for (var j = g.y0; j < g.y1; j++) for (var i = g.x0; i < g.x1; i++) {
-      var a = j * nx + i, va = s.P[a] - pin;
-      if (i + 1 < g.x1) { var vb = s.P[a + 1] - pin; if ((va < 0) !== (vb < 0)) { ctx.moveTo((i + 1) * cell, j * cell); ctx.lineTo((i + 1) * cell, (j + 1) * cell); } }
-      if (j + 1 < g.y1) { var vc = s.P[a + nx] - pin; if ((va < 0) !== (vc < 0)) { ctx.moveTo(i * cell, (j + 1) * cell); ctx.lineTo((i + 1) * cell, (j + 1) * cell); } }
+    for (var j = 0; j < g.ny; j++) for (var i = 0; i < nx; i++) {
+      var a = j * nx + i;
+      if (!g.slab[a]) continue;
+      var va = s.P[a] - s.Pref[a];
+      if (i + 1 < nx && g.zone[a + 1] === g.zone[a]) { var vb = s.P[a + 1] - s.Pref[a + 1]; if ((va < 0) !== (vb < 0)) { ctx.moveTo((i + 1) * cell, j * cell); ctx.lineTo((i + 1) * cell, (j + 1) * cell); } }
+      if (j + 1 < g.ny && g.zone[a + nx] === g.zone[a]) { var vc = s.P[a + nx] - s.Pref[a + nx]; if ((va < 0) !== (vc < 0)) { ctx.moveTo(i * cell, (j + 1) * cell); ctx.lineTo((i + 1) * cell, (j + 1) * cell); } }
     }
     ctx.stroke(); ctx.setLineDash([]);
 
@@ -667,20 +741,22 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
 
     // pipes actually in this scenario
     var r = Math.max(5, params.pitRadiusFt * cell);
-    var twoNew = OPTIONS[sc[k].key].sys.indexOf('manifold') >= 0;
+    var osys = OPTIONS[sc[k].key].sys, twoNew = osys.indexOf('manifold') >= 0 || osys.indexOf('new2') >= 0, sepFans = osys.indexOf('new2') >= 0;
     s.sys.forEach(function (sy2) {
       if (sy2.type !== 'pit') return;
       var pts = sy2.pits || [sy2];
       if (pts.length > 1) {   // manifold run between the pipes
         ctx.beginPath(); ctx.lineWidth = 3; ctx.strokeStyle = tok[sc[k].color]; ctx.setLineDash([6, 4]);
-        ctx.moveTo((g.x0 + pts[0].x) * cell, (g.y0 + pts[0].y) * cell);
-        ctx.lineTo((g.x0 + pts[1].x) * cell, (g.y0 + pts[1].y) * cell); ctx.stroke(); ctx.setLineDash([]);
+        pts.forEach(function (pt, i) { var X = (g.x0 + pt.x) * cell, Y = (g.y0 + pt.y) * cell; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+        ctx.stroke(); ctx.setLineDash([]);
       }
       pts.forEach(function (pt, pi) {
         var px = (g.x0 + pt.x) * cell, py = (g.y0 + pt.y) * cell;
         pipeMarker(ctx, px, py, r, sy2.tag === 'corner' ? tok.ink : tok[sc[k].color], true);
         if (sy2.tag === 'corner') tag(ctx, 'Slab pipe today', px, py, cell);
         if (pts.length > 1) tag(ctx, 'Pipe ' + (pi + 1), px, py, cell);
+        else if (sepFans && sy2.tag === 'new') tag(ctx, 'Pipe 1, fan 1', px, py, cell);
+        else if (sy2.tag === 'new2') tag(ctx, 'Pipe 2, fan 2', px, py, cell);
       });
     });
     // planned slab-pipe location before the change
@@ -688,17 +764,19 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
       pipeMarker(ctx, (g.x0 + sc[k].pos.x) * cell, (g.y0 + sc[k].pos.y) * cell, r, tok[sc[k].color], false);
       if (twoNew) {
         pipeMarker(ctx, (g.x0 + sc[k].pos2.x) * cell, (g.y0 + sc[k].pos2.y) * cell, r, tok[sc[k].color], false);
-        tag(ctx, 'Pipe 1', (g.x0 + sc[k].pos.x) * cell, (g.y0 + sc[k].pos.y) * cell, cell);
-        tag(ctx, 'Pipe 2', (g.x0 + sc[k].pos2.x) * cell, (g.y0 + sc[k].pos2.y) * cell, cell);
+        tag(ctx, sepFans ? 'Pipe 1, fan 1' : 'Pipe 1', (g.x0 + sc[k].pos.x) * cell, (g.y0 + sc[k].pos.y) * cell, cell);
+        tag(ctx, sepFans ? 'Pipe 2, fan 2' : 'Pipe 2', (g.x0 + sc[k].pos2.x) * cell, (g.y0 + sc[k].pos2.y) * cell, cell);
       }
     }
 
     ctx.font = '600 11px ' + bodyFont();
     ctx.fillStyle = tok.muted; ctx.textBaseline = 'top';
-    ctx.fillText(installed ? 'After moving the slab pipe' : 'As tested (dashed circle = where the slab pipe will move)', 6, 5);
-    ctx.textAlign = 'right'; ctx.fillText('60 ft', g.x1 * cell, (g.y1 + 0.4) * cell);
-    ctx.textAlign = 'left';
-    ctx.save(); ctx.translate((g.x1 + 0.6) * cell, g.y1 * cell); ctx.rotate(-Math.PI / 2); ctx.fillText('24 ft', 0, 0); ctx.restore();
+    ctx.fillText(installed ? (sepFans ? 'After installing both pipes' : 'After moving the slab pipe') : (sepFans ? 'As tested (dashed circles = where the two pipes go)' : 'As tested (dashed circle = where the slab pipe will move)'), 6, 5);
+    // 10 ft scale bar
+    var sbx = 2 * cell, sby = (g.ny - 2) * cell;
+    ctx.strokeStyle = tok.ink; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(sbx, sby - 3); ctx.lineTo(sbx, sby); ctx.lineTo(sbx + 10 * cell, sby); ctx.lineTo(sbx + 10 * cell, sby - 3); ctx.stroke();
+    ctx.fillStyle = tok.muted; ctx.textBaseline = 'bottom'; ctx.fillText('10 ft', sbx + 10 * cell + 4, sby + 2);
     ctx.textBaseline = 'alphabetic';
   }
 
@@ -819,7 +897,8 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
   KEYS.forEach(function (k) {
     var cv = $('map' + k);
     var hint = function () {
-      return sc[k].key === 'existing' ? 'Current setup: the slab pipe stays in its corner.' : (OPTIONS[sc[k].key].sys.indexOf('manifold') >= 0 ? 'Click inside the slab to move the nearer of option ' + k + '’s two slab pipes there.' : 'Click inside the slab to move option ' + k + '’s slab pipe there.');
+      if (sc[k].key === 'optimal') return 'The search places option D’s two pipes; it re-runs when a setting changes.';
+      return sc[k].key === 'existing' ? 'Current setup: the slab pipe stays in its corner.' : (OPTIONS[sc[k].key].sys.indexOf('manifold') >= 0 ? 'Click on any slab to move the nearer of option ' + k + '’s two pipes there.' : 'Click on any slab to move option ' + k + '’s pipe there.');
     };
     $('hov' + k).textContent = hint();
     function cellAt(e) {
@@ -831,17 +910,18 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
       var i = Math.floor(p.fx + g.x0), j = Math.floor(p.fy + g.y0);
       if (i < 0 || j < 0 || i >= g.nx || j >= g.ny) return;
       var id = j * g.nx + i, inside = g.slab[id];
-      var dp = s.P[id] - (inside ? -s.p.dPstack : 0);
+      var dp = s.P[id] - s.Pref[id];
       $('hov' + k).textContent = inside
-        ? (id === s.sumpId ? 'Sump · ' : '') + 'x ' + p.fx.toFixed(0) + ' ft, y ' + p.fy.toFixed(0) + ' ft · soil gas ' + fmtInt(s.C[id]) + ' pCi/L · ' + (dp >= 0 ? '+' : '') + dp.toFixed(1) + ' Pa vs. indoors'
-        : 'Outside the slab · soil gas ' + fmtInt(s.C[id]) + ' pCi/L';
+        ? (id === s.sumpId ? 'Sump · ' : '') + M.ZONE_NAMES[g.zone[id]] + ' · x ' + p.fx.toFixed(0) + ', y ' + p.fy.toFixed(0) + ' ft · soil gas ' + fmtInt(s.C[id]) + ' pCi/L · ' + (dp >= 0 ? '+' : '') + dp.toFixed(1) + ' Pa vs. room above'
+        : 'Outside the house · soil gas ' + fmtInt(s.C[id]) + ' pCi/L';
     });
     cv.addEventListener('pointerleave', function () { $('hov' + k).textContent = hint(); });
     cv.addEventListener('click', function (e) {
       var p = cellAt(e);
-      if (sc[k].key === 'existing') return;
-      if (p.fx < 0 || p.fy < 0 || p.fx > params.slabLenFt || p.fy > params.slabWidFt) return;
-      var np = { x: Math.min(59.5, Math.max(0.5, p.fx)), y: Math.min(23.5, Math.max(0.5, p.fy)) };
+      if (sc[k].key === 'existing' || sc[k].key === 'optimal') return;
+      var cid = S.grid.cellAt(p.fx, p.fy);
+      if (cid < 0 || !S.grid.slab[cid]) return;
+      var np = { x: Math.round(p.fx * 10) / 10, y: Math.round(p.fy * 10) / 10 };
       var opt = OPTIONS[sc[k].key];
       if (opt.sys.indexOf('manifold') >= 0) {
         var d1 = Math.hypot(np.x - sc[k].pos.x, np.y - sc[k].pos.y), d2 = Math.hypot(np.x - sc[k].pos2.x, np.y - sc[k].pos2.y);
@@ -879,9 +959,10 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
         return 'Sump fan: <b>' + f.flowCfm.toFixed(1) + ' cfm</b> at ' + f.suctionInWC.toFixed(2) + ' in WC, <b>' +
           Math.round(f.capCfm / Math.max(f.flowCfm, 1e-9) * 100) + '%</b> of it house air through the cap';
       }
-      if (t === 'manifold') return 'One fan on both pipes (manifold): <b>' + f.flowCfm.toFixed(1) + ' cfm</b> of soil gas at ' + f.suctionInWC.toFixed(2) + ' in WC';
+      var pipeNote = s.sys[i].pipeIn && t !== 'corner' ? ' (' + s.sys[i].pipeIn + ' in pipe, ' + (M.pipeK(s.p, s.sys[i]) * Math.pow(f.flowCfm * M.M3S_PER_CFM, 2) / M.PA_PER_INWC).toFixed(3) + ' in WC lost in it)' : '';
+      if (t === 'manifold') return 'One fan on both pipes (manifold)' + pipeNote + ': <b>' + f.flowCfm.toFixed(1) + ' cfm</b> of soil gas at ' + f.suctionInWC.toFixed(2) + ' in WC';
       var nm = t === 'corner' ? 'Slab pipe fan (corner)' : t === 'new2' ? 'Pipe 2 fan' : (s.sys.some(function (q) { return q.tag === 'new2'; }) ? 'Pipe 1 fan' : 'Slab pipe fan (moved)');
-      return nm + ': <b>' + f.flowCfm.toFixed(1) + ' cfm</b> of soil gas at ' + f.suctionInWC.toFixed(2) + ' in WC';
+      return nm + pipeNote + ': <b>' + f.flowCfm.toFixed(1) + ' cfm</b> of soil gas at ' + f.suctionInWC.toFixed(2) + ' in WC';
     }).join(' · ') + (s.sumpSys < 0 ? ' · Sump cap ' + (s.p.capLeakIn2 > 0 ? 'loose, no fan' : 'sealed airtight') : '') +
       (s.p.dPstack !== params.dPstack || s.p.ach !== params.ach ? ' · Window and door open: <b>' + s.p.ach.toFixed(1) + '</b> air changes/h, basement <b>' + s.p.dPstack.toFixed(1) + ' Pa</b> below outdoors' : '') + '.';
   }
@@ -896,9 +977,12 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
       $('ex' + k).innerHTML = (m.exhaustPCiPerMin / 1e6).toFixed(2) + ' <small>µCi/min</small>';
       $('cov' + k).innerHTML = Math.round(m.coverage * 100) + ' <small>%</small>';
       $('sm' + k).innerHTML = fanText(s, m);
+      var cz = m.coverageZone, pc = function (v) { return Math.round(v * 100) + '%'; };
+      $('zn' + k).innerHTML = 'Crawlspace <b>' + m.crawl.toFixed(1) + '</b> · ground floor <b>' + m.ground.toFixed(1) + '</b> pCi/L · slab depressurized: basement <b>' +
+        pc(cz.basement) + '</b>, crawlspace <b>' + pc(cz.crawl) + '</b>, wing <b>' + pc(cz.slab) + '</b>';
       $('leg' + k).textContent = k + ': ' + OPTIONS[sc[k].key].label;
     });
-    var phase = S.t < 0 ? ['close', 'Closed-house conditions (12 h before test)'] : S.t < FAN_T ? ['test', 'Baseline radon test, existing fans as set'] : ['fan', S.t < POST0 ? 'Change made, house settling' : (S.t < END_T ? 'Retest in progress' : 'Run complete')];
+    var phase = S.t < 0 ? ['close', 'Closed-house conditions (12 h before test)'] : S.t < FAN_T ? ['test', 'Baseline radon test, existing fans as set'] : ['fan', S.t < POST0 ? 'Change made, house settling' : (S.t < END_T - 1e-9 ? 'Retest in progress' : 'Run complete')];
     $('phase').dataset.p = phase[0]; $('phaseText').textContent = phase[1];
     $('clock').textContent = (S.t < 0 ? '−' : '') + Math.abs(S.t).toFixed(1) + ' h';
     $('prog').style.width = ((S.t - H0) / (END_T - H0) * 100) + '%';
@@ -906,23 +990,94 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
     var base = S.testN ? S.testSum / S.testN : null;
     $('tbody').innerHTML = KEYS.map(function (k) {
       var s = S[k], m = s ? s.metrics() : null;
-      var post = S.postN && S.t > POST0 ? S.post[k] / S.postN : null;
+      var postZ = S.postN && S.t > POST0 ? S.post[k].map(function (v) { return v / S.postN; }) : null, post = postZ ? postZ[0] : null;
+      var run = S.t < END_T - 1e-9 ? ' (running)' : '';
       var red = base && post != null ? (1 - post / base) * 100 : null;
       var lbl = OPTIONS[sc[k].key].label + (sc[k].key === 'custom' ? ' (' + sc[k].pos.x.toFixed(0) + ', ' + sc[k].pos.y.toFixed(0) + ' ft)' : '') +
-        (OPTIONS[sc[k].key].sys.indexOf('manifold') >= 0 ? ' at (' + sc[k].pos.x.toFixed(0) + ', ' + sc[k].pos.y.toFixed(0) + ') and (' + sc[k].pos2.x.toFixed(0) + ', ' + sc[k].pos2.y.toFixed(0) + ') ft' : '');
+        (OPTIONS[sc[k].key].sys.indexOf('manifold') >= 0 || sc[k].key === 'optimal' ? ' at (' + sc[k].pos.x.toFixed(0) + ', ' + sc[k].pos.y.toFixed(0) + ') and (' + sc[k].pos2.x.toFixed(0) + ', ' + sc[k].pos2.y.toFixed(0) + ') ft' : '');
       return '<tr><td><span class="swatch" style="background:var(--' + sc[k].color + ');margin-right:8px"></span>' + k + ': ' + escapeHtml(lbl) + '</td>' +
         '<td class="mono">' + (base != null ? base.toFixed(1) + ' pCi/L' + (S.t < FAN_T ? ' (running)' : '') : '—') + '</td>' +
         '<td class="mono">' + (post != null ? post.toFixed(1) + ' pCi/L' + (S.t < END_T - 1e-9 ? ' (running)' : '') : '—') + '</td>' +
         '<td class="mono">' + (red != null ? Math.round(red) + '%' : '—') + '</td>' +
+        '<td class="mono">' + (postZ ? postZ[1].toFixed(1) + ' pCi/L' + run : '—') + '</td>' +
+        '<td class="mono">' + (postZ ? postZ[2].toFixed(1) + ' pCi/L' + run : '—') + '</td>' +
         '<td class="mono">' + (m ? m.flowCfm.toFixed(1) + ' cfm' : '—') + '</td>' +
         '<td class="mono">' + (m ? soilCfm(m).toFixed(1) + ' cfm' : '—') + '</td>' +
         '<td class="mono">' + (m ? Math.round(m.coverage * 100) + '%' : '—') + '</td></tr>';
     }).join('');
     var sp = M.soilProps(params), bm = S.baseSteady.metrics();
     $('calib').innerHTML = 'Calibrated soil-gas radon <b>' + fmtInt(S.cInf) + ' pCi/L</b> · soil permeability <b>' + sp.k.toExponential(1) +
-      ' m²</b> · as tested, slab depressurized <b>' + Math.round(bm.coverage * 100) + '%</b> · with both existing fans off, the house would read about <b>' +
-      S.noFans.toFixed(0) + ' pCi/L</b>.';
+      ' m²</b> · as tested: basement <b>' + bm.indoor.toFixed(1) + '</b>, crawlspace <b>' + bm.crawl.toFixed(1) + '</b>, ground floor <b>' + bm.ground.toFixed(1) +
+      '</b> pCi/L, slabs depressurized <b>' + Math.round(bm.coverage * 100) + '%</b> · radon entering: basement slab <b>' + Math.round(bm.entry.src[0] / bm.entry.total * 100) +
+      '%</b>, crawlspace <b>' + Math.round(bm.entry.src[1] / bm.entry.total * 100) + '%</b>, wing <b>' + Math.round(bm.entry.src[2] / bm.entry.total * 100) +
+      '%</b> · with both existing fans off, the basement would read about <b>' + S.noFans.toFixed(0) + ' pCi/L</b>.';
   }
+
+  /* ---------- option D: search for the best two pipe locations, each on its own fan ---------- */
+  var opt = { job: 0, worker: null, slicer: null, key: null, objective: 'occupied', result: null, workerOk: true };
+  function optOptions() {
+    return { params: params, baseCfg: baseCfg(), scenParams: scenParams('D'), objective: opt.objective, spacing: 6 };
+  }
+  function maybeOptimize() {
+    var o = optOptions(), key = JSON.stringify(o);
+    if (key === opt.key) return;         // same settings as the search already run or running
+    opt.key = key;
+    startOptimize(JSON.parse(key));
+  }
+  function stopOptimize() {
+    if (opt.worker) { opt.worker.terminate(); opt.worker = null; }
+    if (opt.slicer) { opt.slicer.cancel(); opt.slicer = null; }
+  }
+  function startOptimize(o) {
+    stopOptimize();
+    var id = ++opt.job;
+    opt.result = null;
+    showOpt({ phase: 'Starting', evals: 0, plan: 1 });
+    var onProg = function (p) { if (id === opt.job) showOpt(p); };
+    var onDone = function (r) {
+      if (id !== opt.job) return;
+      opt.worker = null; opt.slicer = null; opt.result = r;
+      sc.D.pos = { x: r.a.x, y: r.a.y }; sc.D.pos2 = { x: r.b.x, y: r.b.y };
+      showOpt(null);
+      pipesChanged('D');
+    };
+    var sliced = function () {
+      if (id !== opt.job) return;
+      if (opt.worker) { opt.worker.terminate(); opt.worker = null; }
+      opt.workerOk = false;
+      opt.slicer = window.RadonOptimize ? window.RadonOptimize.runSliced(o, onProg, onDone, 60) : null;
+      if (!opt.slicer) $('optTextD').textContent = 'The optimizer script did not load, so option D cannot be placed.';
+    };
+    if (!opt.workerOk || typeof Worker === 'undefined') { sliced(); return; }
+    try {
+      var w = new Worker('optimize.js');
+      w.onmessage = function (e) {
+        if (e.data.id !== id) return;
+        if (e.data.type === 'progress') onProg(e.data.p);
+        else if (e.data.type === 'done') onDone(e.data.result);
+        else sliced();
+      };
+      w.onerror = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); sliced(); };
+      w.postMessage({ id: id, opts: o });
+      opt.worker = w;
+    } catch (err) { sliced(); }
+  }
+  function where(pt, zn) { return '(' + pt.x.toFixed(1) + ', ' + pt.y.toFixed(1) + ') ft in the ' + zn.toLowerCase(); }
+  function showOpt(p) {
+    var bar = $('optBarD'), txt = $('optTextD');
+    if (p) {
+      bar.parentNode.style.visibility = 'visible';
+      bar.style.width = Math.min(100, Math.round((p.evals || 0) / Math.max(p.plan || 1, 1) * 100)) + '%';
+      txt.innerHTML = 'Searching for the best two spots: ' + escapeHtml(p.phase || '') + ' · <b>' + (p.evals || 0) + '</b> layouts tried' +
+        (p.best ? ' · best so far <b>' + p.best.v.toFixed(2) + '</b> pCi/L' : '') + '. The map shows a starting guess until it finishes.';
+      return;
+    }
+    var r = opt.result;
+    bar.parentNode.style.visibility = 'hidden';
+    txt.innerHTML = 'Best layout found: pipe 1 at <b>' + where(r.a, r.zoneA) + '</b>, pipe 2 at <b>' + where(r.b, r.zoneB) + '</b>, each on its own fan, sump fan unchanged. ' +
+      'Searched <b>' + r.evals + '</b> layouts in ' + (r.ms / 1000).toFixed(0) + ' s.';
+  }
+  $('objD').addEventListener('change', function () { opt.objective = this.value; maybeOptimize(); });
 
   function drawAll() { readTokens(); KEYS.forEach(drawMap); drawScale(); drawChart(); drawReadouts(); }
 
@@ -946,9 +1101,11 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
   bindRange('target', function (v) { return v + ' pCi/L'; }, function (v) { params.target = v; $('specTarget').textContent = v + ' pCi/L'; });
   bindRange('stack', function (v) { return v.toFixed(1) + ' Pa'; }, function (v) { params.dPstack = v; });
   bindRange('ach', function (v) { return v.toFixed(2); }, function (v) { params.ach = v; });
+  bindRange('crawlMix', function (v) { return v.toFixed(1) + ' /h'; }, function (v) { params.crawlMixAch = v; });
   function crackShare(mult) {   // share of unsealed slab leakage that goes through interior cracks
-    var g = 1e-8 * mult * params.slabLenFt * params.slabWidFt * M.FT * M.FT;
-    var j = params.perimC * 2 * (params.slabLenFt + params.slabWidFt) * M.FT;
+    var G = S.grid || new M.Grid(params);
+    var g = 1e-8 * mult * G.nSlab * G.area;
+    var j = params.perimC * G.dx * G.nEdges;
     return g / (g + j);
   }
   bindRange('crack', function (v) {
@@ -958,6 +1115,7 @@ svg.xsec text { font-family: var(--font-body); font-size: 11px; fill: var(--mute
   bindRange('pit', function (v) { return v.toFixed(1) + ' ft'; }, function (v) { params.pitRadiusFt = v; });
   bindRange('cap', function (v) { return v.toFixed(1) + ' in²'; }, function (v) { params.capLeakIn2 = v; });
   $('fan').addEventListener('change', function () { params.fan = this.value; rebuild(); });
+  $('pipeIn').addEventListener('change', function () { params.newPipeIn = +this.value; restart(); });
   $('sealed').addEventListener('change', function () { params.sealed = this.checked; rebuild(); });
   $('sumpCorner').addEventListener('change', function () { params.sumpCorner = this.value; rebuild(); });
   $('pipeCorner').addEventListener('change', function () { params.pipeCorner = this.value; rebuild(); });
